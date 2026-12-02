@@ -54,13 +54,14 @@ function displayDate(iso: string) {
   }).format(new Date(Date.UTC(year, month - 1, day)));
 }
 
-export function stockListingFilename(storeName: string, reportDateIso: string) {
+export function stockListingFilename(storeName: string, reportDateIso: string, extension = "pdf") {
   const slug = storeName
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "")
     .slice(0, 60);
-  return `consignment-stock-listing-${slug || "store"}-${reportDateIso}.pdf`;
+  const ext = extension.replace(/^\./, "") || "pdf";
+  return `consignment-stock-listing-${slug || "store"}-${reportDateIso}.${ext}`;
 }
 
 const winAnsiSwap: Record<string, string> = {
@@ -139,7 +140,7 @@ export function wrapLines(text: string, widthOf: (value: string) => number, maxW
   return lines.length ? lines : [""];
 }
 
-function compareListingRows(a: StockListingRow, b: StockListingRow) {
+export function compareListingRows(a: StockListingRow, b: StockListingRow) {
   const left = a.consigneeCode.trim();
   const right = b.consigneeCode.trim();
   if (!left && right) return 1;

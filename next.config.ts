@@ -21,7 +21,7 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: devOrigins(),
   // The Shopify status sits at the bottom of the sidebar. Keep the dev badge off it.
   devIndicators: { position: "top-right" },
-  serverExternalPackages: ["better-sqlite3", "pdf-lib"],
+  serverExternalPackages: ["better-sqlite3", "pdf-lib", "exceljs"],
   outputFileTracingIncludes: {
     "/*": [
       "./node_modules/better-sqlite3/**/*",

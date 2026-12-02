@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ErrorBlock, LoadingBlock } from "@/components/feedback";
 import { Field, NativeSelect } from "@/components/fields";
+import { downloadStockListingSheet, type StockListingDownloadFormat } from "@/lib/download-stock-listing";
 import { formatMoney } from "@/lib/format";
 import { listingEmailHref } from "@/lib/listing-email";
 import { downloadFile, downloadPdf, filenameFromDisposition } from "@/lib/share-pdf";
@@ -33,7 +34,8 @@ export function StockListingPage() {
   const listing = useResource<StockListing>(listingHref ? `${listingHref}&format=json` : null, {
     wait: true,
   });
-  const [busy, setBusy] = useState<"email" | "pdf" | null>(null);
+  const [sheet, setSheet] = useState<StockListingDownloadFormat>("csv");
+  const [busy, setBusy] = useState<"email" | "pdf" | "sheet" | null>(null);
   const report = listing.data;
 
   async function listingPdf() {
@@ -70,6 +72,19 @@ export function StockListingPage() {
     }
   }
 
+  async function saveSpreadsheet() {
+    if (!storeId) return;
+    setBusy("sheet");
+    try {
+      await downloadStockListingSheet(storeId, sheet);
+      toast.success(sheet === "xlsx" ? "Excel file saved to Downloads." : "CSV saved to Downloads.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "The spreadsheet could not be saved.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
   async function savePdf() {
     setBusy("pdf");
     try {
@@ -89,6 +104,18 @@ export function StockListingPage() {
           <Link href="/reports" className="mb-2 text-sm text-muted-foreground hover:text-foreground">
             Back to Reports
           </Link>
+          <Field label="Spreadsheet" htmlFor="listing-sheet">
+            <NativeSelect
+              id="listing-sheet"
+              className="w-36"
+              value={sheet}
+              disabled={!storeId || busy !== null}
+              onChange={(event) => setSheet(event.target.value === "xlsx" ? "xlsx" : "csv")}
+            >
+              <option value="csv">CSV</option>
+              <option value="xlsx">Excel</option>
+            </NativeSelect>
+          </Field>
           <Field label="Sort" htmlFor="listing-sort">
             <NativeSelect
               id="listing-sort"
@@ -111,6 +138,9 @@ export function StockListingPage() {
           </Button>
           <Button className="h-10" variant="outline" disabled={!report || busy !== null} onClick={() => void savePdf()}>
             {busy === "pdf" ? "Saving…" : "Save PDF"}
+          </Button>
+          <Button className="h-10" variant="outline" disabled={!report || busy !== null} onClick={() => void saveSpreadsheet()}>
+            {busy === "sheet" ? "Saving…" : "Save spreadsheet"}
           </Button>
         </div>
       </div>
