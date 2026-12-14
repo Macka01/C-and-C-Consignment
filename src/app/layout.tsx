@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     template: "%s · Cotton & Clay",
   },
   description:
-    "Shared tracker for Cotton and Clay stock, sales, invoices, and consignee reports.",
+    "Shared tracker for Cotton and Clay stock, sales, and consignee reports.",
   appleWebApp: {
     capable: true,
     title: "Cotton & Clay",

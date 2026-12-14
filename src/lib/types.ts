@@ -74,17 +74,6 @@ export type Movement = {
   notes: string | null;
 };
 
-export type Invoice = {
-  id: number;
-  storeId: number;
-  storeName: string;
-  period: string;
-  invoiceDate: string;
-  rentPaid: number;
-  commissionPaid: number;
-  notes: string | null;
-};
-
 export type ReportRecord = {
   id: number;
   storeId: number;
@@ -125,7 +114,6 @@ export type StoreDetail = {
   store: Store;
   stock: StockLine[];
   movements: Movement[];
-  invoices: Invoice[];
   reports: ReportRecord[];
   shopify: ShopifyStockStatus;
 };

@@ -14,7 +14,6 @@ const NAV = [
   { href: "/stores", label: "Stores" },
   { href: "/products", label: "Products" },
   { href: "/sales", label: "Sales" },
-  { href: "/invoices", label: "Invoices" },
   { href: "/reports", label: "Reports" },
   { href: "/documents", label: "Consignee Documents" },
   { href: "/server", label: "Server" },

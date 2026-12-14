@@ -89,13 +89,13 @@ export function ServerPage() {
         <p className="mt-2 max-w-3xl text-base leading-7 text-muted-foreground">
           {onMac ? (
             <>
-              Stores, stock, sales, invoices, and shop reports are on that Mac in{" "}
+              Stores, stock, sales, and shop reports are on that Mac in{" "}
               <span className="text-foreground">Library/Application Support/CottonAndClay/data</span> (
               <span className="text-foreground">consignment.db</span> and the reports folder).
             </>
           ) : (
             <>
-              Stores, stock, sales, invoices, and shop reports are in the <span className="text-foreground">data</span> folder next to the app (
+              Stores, stock, sales, and shop reports are in the <span className="text-foreground">data</span> folder next to the app (
               <span className="text-foreground">consignment.db</span> and the reports folder).
             </>
           )}{" "}

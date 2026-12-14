@@ -125,17 +125,6 @@ function migrate(db: Database.Database) {
       created_at TEXT NOT NULL
     );
 
-    CREATE TABLE IF NOT EXISTS invoices (
-      id INTEGER PRIMARY KEY,
-      store_id INTEGER NOT NULL REFERENCES stores(id) ON DELETE CASCADE,
-      period TEXT NOT NULL,
-      invoice_date TEXT NOT NULL,
-      rent_paid REAL NOT NULL,
-      commission_paid REAL NOT NULL,
-      notes TEXT,
-      created_at TEXT NOT NULL
-    );
-
     CREATE TABLE IF NOT EXISTS reports (
       id INTEGER PRIMARY KEY,
       store_id INTEGER NOT NULL REFERENCES stores(id) ON DELETE CASCADE,
@@ -152,9 +141,9 @@ function migrate(db: Database.Database) {
     CREATE INDEX IF NOT EXISTS idx_stock_product ON store_stock(product_id);
     CREATE INDEX IF NOT EXISTS idx_movements_store ON movements(store_id, occurred_on);
     CREATE INDEX IF NOT EXISTS idx_movements_product ON movements(product_id, occurred_on);
-    CREATE INDEX IF NOT EXISTS idx_invoices_store ON invoices(store_id, invoice_date);
     CREATE INDEX IF NOT EXISTS idx_reports_store ON reports(store_id, period);
   `);
+  db.exec(`DROP TABLE IF EXISTS invoices`);
   column(db, "stores", "rent_amount", "rent_amount REAL");
   column(db, "stores", "commission_rate", "commission_rate REAL");
   column(db, "stores", "shopify_location_id", "shopify_location_id TEXT");
@@ -352,14 +341,6 @@ function seedIfNeeded(db: Database.Database) {
     }
 
     const harbour = storeId("Harbour Linen");
-    db.prepare(`
-      INSERT INTO invoices (store_id, period, invoice_date, rent_paid, commission_paid, notes, created_at)
-      VALUES (?, '2026-09', '2026-10-02', 420, 18, ?, '2026-10-02T02:00:00.000Z')
-    `).run(
-      harbour,
-      "Sample invoice from Elise. September shelf rent, plus 25% of the $72 recorded in sales. Edit or delete it like any other record.",
-    );
-
     db.prepare(`
       INSERT INTO reports (store_id, period, original_name, stored_name, mime_type, size_bytes, notes, created_at)
       VALUES (?, '2026-09', 'harbour-linen-september-2026.svg', ?, 'image/svg+xml', ?, ?, '2026-10-02T02:05:00.000Z')

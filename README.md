@@ -1,8 +1,8 @@
 # Cotton & Clay consignment tracker
 
-Internal tracker for Cotton & Clay. It records stock placed with consignee stores, transfers in and out, sales from shop reports, rent and commission invoices, and the photo or PDF of each period’s report.
+Internal tracker for Cotton & Clay. It records stock placed with consignee stores, transfers in and out, sales from shop reports, and the photo or PDF of each period’s report.
 
-Everyone uses the same server. Phones and shop computers open one address and see the same stores, quantities, sales, invoices, and files. The browser is not the database — nothing important is kept in localStorage.
+Everyone uses the same server. Phones and shop computers open one address and see the same stores, quantities, sales, and files. The browser is not the database — nothing important is kept in localStorage.
 
 There is no login in this version. Anyone who can open the address can view and change the tracker. Use it on a trusted network.
 
@@ -68,7 +68,7 @@ Those paths are on the computer running the server. Every device reads and write
 
 The first launch of a development database loads sample shops. The Mac server install sets `CONSIGNMENT_SEED=0`, so a new repository starts empty. A database you copy across keeps the records already in it.
 
-Sample stores, products, transfers, sales, one invoice, and one report are loaded the first time the database is created. They are ordinary records — edit or delete them. Deleting everything does not bring the sample back.
+Sample stores, products, transfers, sales, and one report are loaded the first time the database is created. They are ordinary records — edit or delete them. Deleting everything does not bring the sample back.
 
 ## Camera and files
 
@@ -82,7 +82,7 @@ Quantity, sales, and transfers come from Shopify. This app does not record shelf
 
 The Admin API token needs `read_inventory`, `read_locations`, `read_products`, `read_orders`, and `read_inventory_transfers`.
 
-Invoices and consignee report files are still entered here. A shop PDF is paperwork only — it does not subtract stock.
+Consignee report files are entered here. A shop PDF is paperwork only — it does not subtract stock.
 
 ```bash
 # development

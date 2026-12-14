@@ -12,7 +12,7 @@ The tracker is a fourth container next to those, not a replacement for any of th
 - **Data repository.** The database and shop report files stay on the Mac disk, bind-mounted into the tracker container. They are not stored in a Docker volume, and they are not in the browser.
 - **Who can open it.** On the Mac, `http://127.0.0.1:43123`. On Wi-Fi, the `.local` address on port 43123. Through Caddy, a hostname you add on `homeserver-caddy-1` that reverse-proxies to `http://cotton-clay-tracker:43123`. Tailscale Funnel stays off — the tracker has no login, so it must not be on the public internet.
 
-After the move, record sales, transfers, invoices, and reports only on this Mac’s address. Stop the copy that was running on any other computer.
+After the move, record sales, transfers, and reports only on this Mac’s address. Stop the copy that was running on any other computer.
 
 ## What you will have when it is done
 

@@ -1,10 +1,9 @@
-import type { InvoiceInput, ProductInput, StoreInput } from "@/lib/data";
+import type { ProductInput, StoreInput } from "@/lib/data";
 import type { MovementType } from "@/lib/types";
 import {
   calendarDate,
   commissionRate,
   moneyAmount,
-  monthPeriod,
   nonNegativeInt,
   optionalText,
   positiveId,
@@ -31,17 +30,6 @@ export function parseProduct(body: Record<string, unknown>): ProductInput {
     name: requiredText(body, "name", "Product name", 160),
     description: requiredText(body, "description", "Description", 2000),
     retailPrice: retailPrice ?? 0,
-  };
-}
-
-export function parseInvoice(body: Record<string, unknown>): InvoiceInput {
-  return {
-    storeId: positiveId(body.storeId, "Store"),
-    period: monthPeriod(body.period),
-    invoiceDate: calendarDate(body.invoiceDate, "Invoice date"),
-    rentPaid: moneyAmount(body.rentPaid, "Rent paid", true) ?? 0,
-    commissionPaid: moneyAmount(body.commissionPaid, "Commission paid", true) ?? 0,
-    notes: optionalText(body, "notes", "Notes", 2000),
   };
 }
 

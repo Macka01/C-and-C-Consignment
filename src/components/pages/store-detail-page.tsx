@@ -12,8 +12,6 @@ import { EmptyBlock, ErrorBlock, LoadingBlock, PageHeader } from "@/components/f
 import { StoreFormDialog } from "@/components/store-form-dialog";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { MovementList } from "@/components/movement-list";
-import { InvoiceList } from "@/components/invoice-list";
-import { InvoiceFormDialog } from "@/components/invoice-form-dialog";
 import { ReportPanel } from "@/components/report-panel";
 import { ShopifyMatchNote, ShopifyStockNote } from "@/components/shopify-qty";
 import { ProductPhoto } from "@/components/product-photo";
@@ -32,7 +30,6 @@ export function StoreDetailPage() {
   const detail = useResource<StoreDetail>(id ? `/api/stores/${id}` : null, { shopify: true });
   const [editing, setEditing] = useState(false);
   const [removing, setRemoving] = useState(false);
-  const [invoicing, setInvoicing] = useState(false);
   const [stockQuery, setStockQuery] = useState("");
 
   const store = detail.data?.store;
@@ -83,9 +80,6 @@ export function StoreDetailPage() {
               <TabsTrigger value="history" className="h-9 px-3">
                 History
               </TabsTrigger>
-              <TabsTrigger value="invoices" className="h-9 px-3">
-                Invoices
-              </TabsTrigger>
               <TabsTrigger value="reports" className="h-9 px-3">
                 Consignee Documents
               </TabsTrigger>
@@ -94,7 +88,7 @@ export function StoreDetailPage() {
               <div className="grid gap-2">
                 <p className="max-w-xl text-sm text-muted-foreground">
                   Products at this location. Open a product for transferred in, transferred out, sales, other, on hand,
-                  and the transaction history. Invoices and consignee documents are still entered here.
+                  and the transaction history. Consignee documents are stored here.
                 </p>
                 <ShopifyStockNote shopify={detail.data.shopify} />
               </div>
@@ -146,14 +140,6 @@ export function StoreDetailPage() {
                 emptyBody="Shopify sales and transfers for this location will be listed here."
               />
             </TabsContent>
-            <TabsContent value="invoices" className="mt-4 grid gap-4">
-              <div className="flex justify-end">
-                <Button className="h-10" onClick={() => setInvoicing(true)}>
-                  Enter invoice
-                </Button>
-              </div>
-              <InvoiceList invoices={detail.data.invoices} stores={[store]} onChanged={() => void detail.reload()} showStore={false} />
-            </TabsContent>
             <TabsContent value="reports" className="mt-4">
               <ReportPanel stores={[store]} reports={detail.data.reports} fixedStoreId={store.id} onChanged={() => void detail.reload()} />
             </TabsContent>
@@ -164,20 +150,13 @@ export function StoreDetailPage() {
             open={removing}
             onOpenChange={setRemoving}
             title={`Delete ${store.name}?`}
-            body="Stock, transfers, sales, invoices, and consignee documents for this store are removed. Products only at this store are removed from the catalog, including their saved photos. Products still at another store stay. The next Shopify pull does not put this store back."
+            body="Stock, transfers, sales, and consignee documents for this store are removed. Products only at this store are removed from the catalog, including their saved photos. Products still at another store stay. The next Shopify pull does not put this store back."
             confirmLabel="Delete store"
             onConfirm={async () => {
               await api(`/api/stores/${store.id}`, { method: "DELETE" });
               toast.success("Store deleted");
               router.push("/stores");
             }}
-          />
-          <InvoiceFormDialog
-            open={invoicing}
-            onOpenChange={setInvoicing}
-            stores={[store]}
-            fixedStoreId={store.id}
-            onSaved={() => void detail.reload()}
           />
         </>
       ) : null}

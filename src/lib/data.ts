@@ -11,7 +11,6 @@ import { attachStockTotals } from "@/lib/stock-totals";
 import { buildShowcase, type ProductShowcase, type ShowcaseCatalogRow } from "@/lib/showcase";
 import type {
   Dashboard,
-  Invoice,
   Movement,
   MovementType,
   NetworkInfo,
@@ -76,17 +75,6 @@ type MovementRow = {
   quantity: number;
   unit_price: number | null;
   occurred_on: string;
-  notes: string | null;
-};
-
-type InvoiceRow = {
-  id: number;
-  store_id: number;
-  store_name: string;
-  period: string;
-  invoice_date: string;
-  rent_paid: number;
-  commission_paid: number;
   notes: string | null;
 };
 
@@ -173,19 +161,6 @@ function mapMovement(row: MovementRow): Movement {
   };
 }
 
-function mapInvoice(row: InvoiceRow): Invoice {
-  return {
-    id: row.id,
-    storeId: row.store_id,
-    storeName: row.store_name,
-    period: row.period,
-    invoiceDate: row.invoice_date,
-    rentPaid: row.rent_paid,
-    commissionPaid: row.commission_paid,
-    notes: row.notes,
-  };
-}
-
 function mapReport(row: ReportRow): ReportRecord {
   return {
     id: row.id,
@@ -235,15 +210,6 @@ export type ProductInput = {
   description: string;
   retailPrice: number;
   shopifyVariantId?: string | null;
-};
-
-export type InvoiceInput = {
-  storeId: number;
-  period: string;
-  invoiceDate: string;
-  rentPaid: number;
-  commissionPaid: number;
-  notes: string | null;
 };
 
 export function productImagesDir() {
@@ -1095,7 +1061,6 @@ export function getStoreDetail(id: number): StoreDetail {
     store,
     stock: attachStockTotals(listStock(id), movements),
     movements,
-    invoices: listInvoices(id),
     reports: listReports({ storeId: id }),
     shopify: unsetShopify,
   };
@@ -1111,55 +1076,6 @@ export function getProductDetail(id: number): ProductDetail {
     movements,
     shopify: unsetShopify,
   };
-}
-
-export function listInvoices(storeId?: number | null): Invoice[] {
-  const rows = storeId
-    ? (getDb()
-        .prepare(`
-          SELECT i.*, s.name AS store_name
-          FROM invoices i JOIN stores s ON s.id = i.store_id
-          WHERE i.store_id = ?
-          ORDER BY i.invoice_date DESC, i.id DESC
-        `)
-        .all(storeId) as InvoiceRow[])
-    : (getDb()
-        .prepare(`
-          SELECT i.*, s.name AS store_name
-          FROM invoices i JOIN stores s ON s.id = i.store_id
-          ORDER BY i.invoice_date DESC, i.id DESC
-        `)
-        .all() as InvoiceRow[]);
-  return rows.map(mapInvoice);
-}
-
-export function createInvoice(input: InvoiceInput): Invoice {
-  requireStore(input.storeId);
-  const info = getDb()
-    .prepare(`
-      INSERT INTO invoices (store_id, period, invoice_date, rent_paid, commission_paid, notes, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?)
-    `)
-    .run(input.storeId, input.period, input.invoiceDate, input.rentPaid, input.commissionPaid, input.notes, new Date().toISOString());
-  return listInvoices().find((invoice) => invoice.id === Number(info.lastInsertRowid))!;
-}
-
-export function updateInvoice(id: number, input: InvoiceInput): Invoice {
-  requireStore(input.storeId);
-  const info = getDb()
-    .prepare(`
-      UPDATE invoices
-      SET store_id = ?, period = ?, invoice_date = ?, rent_paid = ?, commission_paid = ?, notes = ?
-      WHERE id = ?
-    `)
-    .run(input.storeId, input.period, input.invoiceDate, input.rentPaid, input.commissionPaid, input.notes, id);
-  if (info.changes === 0) throw new HttpError("That invoice was not found.", 404);
-  return listInvoices().find((invoice) => invoice.id === id)!;
-}
-
-export function deleteInvoice(id: number) {
-  const info = getDb().prepare(`DELETE FROM invoices WHERE id = ?`).run(id);
-  if (info.changes === 0) throw new HttpError("That invoice was not found.", 404);
 }
 
 export function listReports(filters: { storeId?: number | null; period?: string | null }): ReportRecord[] {

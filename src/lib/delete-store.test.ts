@@ -69,10 +69,6 @@ describe("deleteStore", () => {
     insertMove.run(love, historyOnly, now, "gid://shopify/Line/bell");
     insertMove.run(harbour, keptByHistory, now, "gid://shopify/Line/pitcher");
     db.prepare(
-      `INSERT INTO invoices (store_id, period, invoice_date, rent_paid, commission_paid, notes, created_at)
-       VALUES (?, '2026-09', '2026-10-01', 0, 12, NULL, ?)`,
-    ).run(love, now);
-    db.prepare(
       `INSERT INTO reports (store_id, period, original_name, stored_name, mime_type, size_bytes, notes, created_at)
        VALUES (?, '2026-09', 'sheet.pdf', 'love-local-sheet.pdf', 'application/pdf', 4, NULL, ?)`,
     ).run(love, now);
@@ -109,7 +105,6 @@ describe("deleteStore", () => {
       product_id: number;
     }>;
     assert.deepEqual(remainingMoves, [{ store_id: harbour, product_id: keptByHistory }]);
-    assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM invoices`).get()?.n, 0);
     assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM reports`).get()?.n, 0);
     assert.equal(fs.existsSync(productImagePath("only-love.jpg")), false);
     assert.equal(fs.existsSync(productImagePath("only-love-full.jpg")), false);
