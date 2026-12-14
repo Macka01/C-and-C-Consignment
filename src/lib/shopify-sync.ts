@@ -61,7 +61,7 @@ export function applyShopifyFeed(feed: ShopifyFeed): ShopifySyncResult {
     for (const item of location.items) {
       const ref = productRefFromItem(item);
       if (!shopifyCatalogIncluded(ref) || !ref.name) continue;
-      const product = ensureShopifyProduct(ref);
+      const product = ensureShopifyProduct(ref, { syncPrice: true });
       if (!product) continue;
       setCatalogExcluded(product.id, false);
       if (product.created) createdProducts += 1;
@@ -79,7 +79,7 @@ export function applyShopifyFeed(feed: ShopifyFeed): ShopifySyncResult {
       if (!shopifyCatalogIncluded(ref) || !ref.name) continue;
       const qty = onHandCount(item.onHand);
       if (qty <= 0) continue;
-      const product = ensureShopifyProduct(ref);
+      const product = ensureShopifyProduct(ref, { syncPrice: true });
       if (!product) continue;
       setCatalogExcluded(product.id, false);
       rememberImage(product.id, ref.imageUrl);

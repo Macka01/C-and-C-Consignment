@@ -238,4 +238,97 @@ describe("shopify catalog filter", () => {
     ).n;
     assert.equal(largeShelves, 0);
   });
+
+  it("replaces a stored price with the current Shopify price", async () => {
+    const { getDb } = await import("./db.ts");
+    const { applyShopifyFeed } = await import("./shopify-sync.ts");
+    const db = getDb();
+    const now = "2026-10-23T00:00:00.000Z";
+    const storeId = Number(
+      db
+        .prepare(
+          `INSERT INTO stores (name, address, phone, contact_name, rent_amount, commission_rate, created_at, updated_at)
+           VALUES ('Love Local', '', '', '', NULL, NULL, ?, ?)`,
+        )
+        .run(now, now).lastInsertRowid,
+    );
+    const productId = Number(
+      db
+        .prepare(
+          `INSERT INTO products (product_group, name, description, retail_price, shopify_variant_id, created_at, updated_at)
+           VALUES ('Mug', 'Flax Mug', '', 18, 'gid://shopify/ProductVariant/price-mug', ?, ?)`,
+        )
+        .run(now, now).lastInsertRowid,
+    );
+    db.prepare(`INSERT INTO store_stock (store_id, product_id, consignee_code, quantity) VALUES (?, ?, 'LL-MUG', 2)`).run(
+      storeId,
+      productId,
+    );
+
+    const mug = {
+      variantId: "gid://shopify/ProductVariant/price-mug",
+      sku: "LL-MUG",
+      title: "Flax Mug",
+      variantTitle: null,
+      displayName: "Flax Mug",
+      productType: "Mug",
+      productStatus: "ACTIVE",
+      description: null,
+      onHand: 2,
+    };
+
+    applyShopifyFeed({
+      locations: [
+        {
+          locationId: "gid://shopify/Location/love",
+          locationName: "Love Local",
+          items: [{ ...mug, price: 24 }],
+        },
+      ],
+      orders: [
+        {
+          id: "gid://shopify/LineItem/price-mug",
+          orderName: "#40",
+          createdAt: "2026-10-01T00:00:00.000Z",
+          cancelled: false,
+          locationName: "Love Local",
+          quantity: 1,
+          unitPrice: 18,
+          product: {
+            variantId: mug.variantId,
+            sku: mug.sku,
+            name: mug.title,
+            productGroup: "Mug",
+            productStatus: "ACTIVE",
+            description: "",
+            retailPrice: 18,
+            imageUrl: null,
+          },
+        },
+      ],
+      transfers: [],
+    });
+
+    assert.equal(
+      (db.prepare(`SELECT retail_price AS price FROM products WHERE id = ?`).get(productId) as { price: number }).price,
+      24,
+    );
+
+    applyShopifyFeed({
+      locations: [
+        {
+          locationId: "gid://shopify/Location/love",
+          locationName: "Love Local",
+          items: [{ ...mug, price: null }],
+        },
+      ],
+      orders: [],
+      transfers: [],
+    });
+
+    assert.equal(
+      (db.prepare(`SELECT retail_price AS price FROM products WHERE id = ?`).get(productId) as { price: number }).price,
+      24,
+    );
+  });
 });

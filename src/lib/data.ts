@@ -768,15 +768,18 @@ export function findProductIdForShopify(ref: {
   return matches.sort((left, right) => left.id - right.id)[0]?.id ?? null;
 }
 
-export function ensureShopifyProduct(ref: {
-  variantId: string | null;
-  sku: string | null;
-  name: string;
-  productGroup: string;
-  description: string;
-  retailPrice: number;
-  imageUrl?: string | null;
-}): { id: number; created: boolean } | null {
+export function ensureShopifyProduct(
+  ref: {
+    variantId: string | null;
+    sku: string | null;
+    name: string;
+    productGroup: string;
+    description: string;
+    retailPrice: number;
+    imageUrl?: string | null;
+  },
+  options?: { syncPrice?: boolean },
+): { id: number; created: boolean } | null {
   const name = shopifyCatalogName(ref.name, ref.sku);
   const existing = findProductIdForShopify({ ...ref, name });
   if (existing) {
@@ -797,6 +800,20 @@ export function ensureShopifyProduct(ref: {
     const productGroup = shopifyProductGroup(ref.productGroup);
     if (productGroup) {
       db.prepare(`UPDATE products SET product_group = ?, updated_at = ? WHERE id = ?`).run(productGroup, now, existing);
+    }
+    // Catalog price only. A past sale's unit price must not replace the current Shopify price.
+    // A missing price arrives as 0 and must not wipe a real price.
+    if (options?.syncPrice && ref.retailPrice > 0) {
+      const priced = db.prepare(`SELECT retail_price AS retailPrice FROM products WHERE id = ?`).get(existing) as
+        | { retailPrice: number }
+        | undefined;
+      if (priced && priced.retailPrice !== ref.retailPrice) {
+        db.prepare(`UPDATE products SET retail_price = ?, updated_at = ? WHERE id = ?`).run(
+          ref.retailPrice,
+          now,
+          existing,
+        );
+      }
     }
     return { id: existing, created: false };
   }
